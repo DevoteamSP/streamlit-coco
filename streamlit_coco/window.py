@@ -13,10 +13,10 @@ the one thing that reruns the page, once, after `on_files_changed` was called.
 What the component receives as `data`: view, ack, open_token, sess, spark, labels (the table of
 streamlit_coco.labels with the host's overrides), theme ({name: CSS value} over the CSS defaults,
 plus `avoid`, the selectors the launcher must clear), exclude (Features.page_exclude),
-features ({motion, copy, steps, dock, full_page}), and rail (true when a header icon restores the
-Copilot rail). `place` ("closed", "float", "left", "right" or "full") is the window's place as
-the browser reports it; the browser also writes it on the page (`data-coco-place` on <html>, and
-`--coco-dock-w` for the width of a docked window).
+features ({motion, copy, steps, dock, full_page, diagrams}), and rail (true when a header
+icon restores the Copilot rail). `place` ("closed", "float", "left", "right" or "full") is the
+window's place as the browser reports it; the browser also writes it on the page
+(`data-coco-place` on <html>, and `--coco-dock-w` for the width of a docked window).
 """
 
 from __future__ import annotations
@@ -282,6 +282,7 @@ def _window(key: str) -> None:
                 "steps": f.steps,
                 "dock": f.dock,
                 "full_page": f.full_page,
+                "diagrams": f.diagrams,
             },
             "rail": callable(s.get("on_rail")),
         },

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "streamlit-coco"
-version = "0.3.1"
+version = "0.3.2"
 description = "Streamlit component and Python library for Snowflake CoCo (Cortex Code)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -90,8 +90,8 @@ select = ["E", "F", "I", "UP"]
 # Pyodide (emscripten) is left out: uv 0.13 forks the resolution for it and playwright, which the
 # e2e extra needs, has no wheel there, so a fresh `uv sync` (the public CI has no lock) fails.
 environments = ["python_full_version >= '3.11' and sys_platform != 'emscripten'"]
-# filelock 4.2.1 fixes CVE-2026-112907, -112913 and -112940. snowflake-connector-python 4.8.0
+# filelock 4.3.0 fixes CVE-2026-112907, -112913, -112940 and the 4.2.1 to 4.2.12 advisories. snowflake-connector-python 4.8.0
 # (via snowflake-cortex-agent-sdk) still says filelock<4, but only uses FileLock, BaseFileLock and Timeout,
 # which 4.x keeps. Development lock only: this is not in the wheel's metadata. Drop it once the
 # connector allows filelock 4.
-override-dependencies = ["filelock>=4.2.1"]
+override-dependencies = ["filelock>=4.3.0"]

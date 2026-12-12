@@ -700,7 +700,8 @@ class AssetsTest(unittest.TestCase):
 
     def test_the_parts_are_joined_in_a_fixed_order_and_stay_local(self) -> None:
         self.assertEqual(
-            assets.GROUPS, ("questions", "plans", "standing", "data", "files", "page", "session")
+            assets.GROUPS,
+            ("questions", "plans", "standing", "data", "diagrams", "files", "page", "session"),
         )
         for group in assets.GROUPS:
             for name in (f"parts/{group}.js", f"parts/{group}.css"):

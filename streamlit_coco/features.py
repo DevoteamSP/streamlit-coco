@@ -37,6 +37,9 @@ class Features:
     download_csv: bool = False  # Download CSV in the wider table view
     dock: bool = True  # header icons: attach the window to the left or the right edge
     full_page: bool = True  # header icon: the window fills the page
+    diagrams: bool = (
+        True  # a finished ```mermaid block in an answer is drawn as a diagram (off: it stays code)
+    )
 
     def __post_init__(self) -> None:
         unknown = [name for name in self.display if name not in DISPLAY]

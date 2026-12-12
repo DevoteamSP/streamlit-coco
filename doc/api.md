@@ -1,6 +1,6 @@
 # API reference: streamlit-coco
 
-Public surface of `import streamlit_coco as st_coco`, and of `streamlit_coco.policy` and `streamlit_coco.testing`. `0.3.1`: signatures may still move. Every signature below was read from the code.
+Public surface of `import streamlit_coco as st_coco`, and of `streamlit_coco.policy` and `streamlit_coco.testing`. `0.3.2`: signatures may still move. Every signature below was read from the code.
 
 **Related:** [README](../README.md) · [Ask CoCo feature file](features/ask-coco/ask-coco.md) (the decisions and their reasons) · [Local deployment](deployment/local.md) · [SDK docs](https://docs.snowflake.com/en/user-guide/cortex-code-agent-sdk/cortex-code-agent-sdk)
 
@@ -306,6 +306,7 @@ class Features:
         download_csv: bool = False,
         dock: bool = True,
         full_page: bool = True,
+        diagrams: bool = True,
     ): ...
 
 # Features.all() builds one with everything on: the playground
@@ -329,6 +330,7 @@ A feature appears only when you switch it on or supply its data. A host that use
 | `session_details` | The menu offers Session details. |
 | `reasoning` | CoCo's reasoning, as a fold among the steps. |
 | `download_csv` | Download CSV in the wider table view. |
+| `diagrams` | A finished ` ```mermaid ` block in an answer is drawn as a diagram (a Diagram / Code switch, Copy copies the source; it follows the window's light or dark look). A block CoCo is still writing stays code, and so does one Mermaid cannot read (its code and the error are shown). Mermaid ships in the package and runs in the browser: no request leaves it, so it works in Streamlit in Snowflake. Off: the block is a code block. On by default. |
 
 Standing permission is not here: it is a right, so it is the policy's (`standing=True`). Questions and plans from CoCo have no switch.
 
@@ -802,5 +804,5 @@ python -m streamlit_coco.testing.domdiff [--ref HEAD] [--only REGEX]
 ## Package metadata
 
 ```python
-st_coco.__version__  # "0.3.1"
+st_coco.__version__  # "0.3.2"
 ```

@@ -4,8 +4,8 @@
 // and the scroll position are the window's own and live in `globalThis.__cocoUI`, so they survive a page change.
 // Nothing here may touch `document` at import time: the Markdown renderer is also run by the unit tests under node.
 //
-// FEATURE PARTS. The window's features beyond the first 37 frames live in static/coco/parts/<group>.js (and <group>.css), seven
-// groups: questions, plans, standing, data, files, page, session. components/coco_assets.py appends them to this file in that
+// FEATURE PARTS. The window's features beyond the first 37 frames live in static/coco/parts/<group>.js (and <group>.css), eight
+// groups: questions, plans, standing, data, diagrams, files, page, session. components/coco_assets.py appends them to this file in that
 // order (CSS too), so this file is one component: no import, no dependency. A part is one call that registers renderers;
 // it never edits this file and never touches another part's code:
 //
@@ -13,7 +13,7 @@
 //
 // C (the registry) and x (the window, handed to every callback) are the whole interface. C is static, x is the window in front of the user.
 //
-//   C.h  pure helpers: esc(v) wb(v) inline(text) markdown(src) render(src) ic(name, cls) icon(name, svgPaths) CH
+//   C.h  pure helpers: esc(v) wb(v) inline(text) markdown(src) render(src, {live}) diagram(lang, closed) ic(name, cls) icon(name, svgPaths) CH
 //        btn(label, {a, id, cls, off, html})  fold(key, off, on, html, {open, cls})  kicker(more)  blocks(list, x)
 //        shell({name, kicker, title, body, acts, key})   the one waiting block: .ag-ask, pinned, answered inside itself
 //        Every string that reaches markup is escaped by esc() or comes from another helper. Never put a model's text in html unescaped.
@@ -73,7 +73,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 // ---------------------------------------------------------------- the sentences: one table, sent with the view (streamlit_coco/labels.py)
 // L(key, vars) is the text of 'window.<key>' with {name} filled in; E() is the same escaped for markup. Never write a sentence here.
-let LABELS = {}, AVOID = '', EXCLUDE = [];
+let LABELS = {}, AVOID = '', EXCLUDE = [], DIAGRAMS = true;   // DIAGRAMS: Features(diagrams)
 const L = (key, vars) => String(LABELS[`window.${key}`] ?? `window.${key}`).replace(/\{(\w+)\}/g, (m, n) => (vars && n in vars ? vars[n] : m));
 const E = (key, vars) => esc(L(key, vars));
 
@@ -109,7 +109,11 @@ const listHtml = (items) => {   // a deeper indent opens a list inside the previ
   });
   return html + open.reverse().map((o) => `</li></${o.tag}>`).join('');
 };
-export function renderMarkdown(src) {
+// A finished ```mermaid fence is a diagram placeholder that keeps its source (part "diagrams" draws it); one still being written (live), or
+// with the feature off, stays code, so a half-written diagram is never drawn.
+const isDiagram = (lang, closed) => DIAGRAMS && closed && /^mermaid$/i.test(lang || '');
+export function renderMarkdown(src, o) {
+  const live = !!(o && typeof o === 'object' && o.live);   // (map() hands an index as the second argument: only an object counts)
   const lines = String(src ?? '').replace(/\r\n?/g, '\n').split('\n');
   const html = [];
   let para = [], list = null, quote = [];
@@ -123,11 +127,12 @@ export function renderMarkdown(src) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     let m;
-    if ((m = line.match(/^\s*```/))) {                       // fenced code; an unclosed fence (still streaming) runs to the end
+    if ((m = line.match(/^\s*```\s*([\w+#.-]*)/))) {        // fenced code; an unclosed fence (still streaming) runs to the end
       flush();
       const code = [];
       for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) code.push(lines[i]);
-      html.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+      const pre = `<pre><code>${esc(code.join('\n'))}</code></pre>`;
+      html.push(!live && isDiagram(m[1], i < lines.length) ? `<div class="ag-code ag-dg">${pre}</div>` : pre);
     } else if (!line.trim()) flush();
     else if ((m = line.match(/^#{1,6}\s+(.*)$/))) { flush(); html.push(`<p class="mdh" role="heading" aria-level="3">${inline(m[1])}</p>`); }
     else if (/^\s*([-*_])\s*(\1\s*){2,}$/.test(line)) { flush(); html.push('<hr>'); }
@@ -162,7 +167,7 @@ const WORD = (kind) => L(`wait.word_${['request', 'question', 'plan'].includes(k
 const handlers = {};   // action -> [fn]: any number of parts may answer the same click
 const COCO = {
   h: {
-    esc, wb, inline, markdown, render: renderMarkdown, ic, CH, L, E,
+    esc, wb, inline, markdown, render: renderMarkdown, ic, CH, L, E, diagram: isDiagram,
     icon: (name, paths) => { ICONS[name] = paths; },
     btn: (label, o = {}) => `<button type="button" class="${o.cls || 'b'}${o.off ? ' ag-off' : ''}" data-a="${esc(o.a || '')}"${o.id == null ? '' : ` data-id="${esc(o.id)}"`}${o.off ? ' aria-disabled="true"' : ''}>${o.html ? label : esc(label)}</button>`,
     fold: (key, off, on, html, o = {}) => `<details class="ag-ev${o.cls ? ` ${o.cls}` : ''}" data-k="${esc(key)}" data-d="${o.open ? '1' : '0'}"><summary>${CH}<span class="off">${esc(off)}</span><span class="on">${esc(on)}</span></summary>${html}</details>`,
@@ -249,7 +254,7 @@ function threadItems(view, now, cx) {
     } else if (it.kind === 'answer') {
       if (!it.text && it.streaming) return;
       const copy = it.streaming ? '' : `<button class="ag-cp" data-a="copy" data-id="a:${esc(it.id)}" aria-label="${E('thread.copy_answer')}">${ic('copy', 'i s')}</button>`;
-      const d = deco('answer', it, cx, { text: it.streaming ? withCursor(renderMarkdown(it.text)) : markdown(it.text), blocks: blocksHtml(it.blocks, cx), copy });
+      const d = deco('answer', it, cx, { text: it.streaming ? withCursor(renderMarkdown(it.text, { live: true })) : markdown(it.text), blocks: blocksHtml(it.blocks, cx), copy });
       items.push({ k: `a:${it.id}`, html: `<div class="msg md${it.streaming ? '' : ' ag-cpy'}${d.cls}"${it.streaming ? ' aria-busy="true"' : ''} data-k="a:${esc(it.id)}"><span class="sr">${E('thread.coco')}</span>${d.parts.text}${d.parts.blocks}${d.parts.copy}${d.inner}</div>` });
     } else if (it.kind === 'draft') {
       const title = it.title ? `<b>${esc(it.title)}</b>\n` : '';
@@ -801,6 +806,8 @@ const theme = (root, I, wanted) => {
 };
 
 export default function ({ data, parentElement, setTriggerValue }) {
+  const diagrams = (data.features || {}).diagrams !== false;
+  if (diagrams !== DIAGRAMS) { DIAGRAMS = diagrams; settled.clear(); }   // Features(diagrams): the rendered answers are kept per setting
   LABELS = data.labels || {}; AVOID = (data.theme || {}).avoid || ''; EXCLUDE = data.exclude || [];
   const root = parentElement.querySelector('.coco-root');
   fonts(root.ownerDocument, (data.theme || {}).font);

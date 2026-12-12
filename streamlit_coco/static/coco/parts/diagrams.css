@@ -1,0 +1,11 @@
+/* Ask CoCo, part "diagrams": a Mermaid diagram in an answer, in the frame of a code block (see data.css), with a Diagram / Code switch. */
+.ag-dg { margin-top: calc(var(--r) * .5); }
+.ag-dgv { padding: calc(var(--r) * .65); overflow-x: auto; scrollbar-width: thin; background: var(--surface); text-align: center; }
+.ag-dgv svg { display: inline-block; max-width: 100%; height: auto; }
+.ag-dgn { margin: 0; padding: calc(var(--r) * .5) calc(var(--r) * .65); background: var(--surface); font-size: var(--fz-cap); color: var(--ink-2); }
+.ag-dgf .ag-dgn { border-bottom: 1px solid var(--line); color: var(--poppy); }
+.ag-dg .ag-ta { display: inline-flex; align-items: center; gap: calc(var(--r) * .25); }
+.ag-seg { display: inline-flex; padding: calc(var(--r) * .1); gap: calc(var(--r) * .1); border: 1px solid var(--line); border-radius: 99px; background: var(--surface); }
+.ag-seg button { padding: calc(var(--r) * .1) calc(var(--r) * .55); border: 0; border-radius: 99px; background: transparent; color: var(--ink-2); font: inherit; font-size: var(--fz-cap); font-weight: 500; cursor: pointer; }
+.ag-seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.ag-seg button:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 1px; }

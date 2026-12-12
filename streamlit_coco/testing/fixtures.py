@@ -540,6 +540,13 @@ SQL = (
     "SELECT customer, COUNT(*) AS orders,\n       SUM(amount_eur) AS revenue_eur\nFROM sales.orders\nWHERE order_date >= '2026-07-01'\n"
     "GROUP BY customer\nORDER BY revenue_eur DESC"
 )
+MERMAID = (
+    "flowchart LR\n"
+    "  F[Files] --> S[(Stage)]\n"
+    "  S --> T{Task}\n"
+    "  T -->|valid| L[Load table]\n"
+    "  T -->|invalid| R[Reject]"
+)
 SQL_STEP = "Run a query on Snowflake"
 JSON_STATUS = (
     '{\n  "week": "2026-W41",\n  "phase": "6 of 7",\n  "budget": "Green",\n  "days_remaining": 58,\n  "risks": [\n    {"id": "R-001", "title": "Source access not granted", "owner": "Camille Aubert"},\n'
@@ -1110,6 +1117,59 @@ VIEWS.update(
                     "kind": "answer",
                     "id": "a1",
                     "text": "It reads SALES.ORDERS only.\n\n```sql\n" + SQL + "\n```",
+                    "streaming": False,
+                },
+            ],
+        ),
+        # ---- diagrams (a finished mermaid block is drawn; one being written, or one that fails, stays code)
+        "diagram": view(
+            "ready",
+            [
+                {"kind": "user", "id": "u1", "text": "Draw the load flow"},
+                {
+                    "kind": "answer",
+                    "id": "a1",
+                    "text": "Files land in a stage, then a task loads them.\n\n```mermaid\n"
+                    + MERMAID
+                    + "\n```\n\nThat is the whole flow.",
+                    "streaming": False,
+                },
+            ],
+        ),
+        "diagram_streaming": view(
+            "working",
+            [
+                {"kind": "user", "id": "u1", "text": "Draw the load flow"},
+                {
+                    "kind": "answer",
+                    "id": "a1",
+                    "text": "Here it is.\n\n```mermaid\n"
+                    + MERMAID
+                    + "\n```\n\nAnd the second one:",
+                    "streaming": True,
+                },
+            ],
+        ),
+        "diagram_bad": view(
+            "ready",
+            [
+                {"kind": "user", "id": "u1", "text": "Draw the load flow"},
+                {
+                    "kind": "answer",
+                    "id": "a1",
+                    "text": "```mermaid\nflowchart LR\n  A --> --> B[\n```",
+                    "streaming": False,
+                },
+            ],
+        ),
+        "diagram_with_code": view(
+            "ready",
+            [
+                {"kind": "user", "id": "u1", "text": "Draw the load flow and write the query"},
+                {
+                    "kind": "answer",
+                    "id": "a1",
+                    "text": "```mermaid\n" + MERMAID + "\n```\n\n```sql\n" + SQL + "\n```",
                     "streaming": False,
                 },
             ],

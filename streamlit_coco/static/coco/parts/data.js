@@ -106,9 +106,10 @@ part('data', (C) => {
     for (let i = 0; i < lines.length; i++) {
       const m = lines[i].match(/^\s*```\s*([\w+#.-]*)/);
       if (!m) { md.push(lines[i]); continue; }
-      out.push({ md: md.join('\n') }); md = [];
-      const code = [];
+      const from = i, code = [];
       for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) code.push(lines[i]);
+      if (C.h.diagram(m[1], i < lines.length)) { md.push(...lines.slice(from, i + 1)); continue; }   // a finished mermaid block stays in the text: the renderer makes it a diagram (part "diagrams")
+      out.push({ md: md.join('\n') }); md = [];
       out.push({ lang: m[1], code: code.join('\n') });
     }
     out.push({ md: md.join('\n') });

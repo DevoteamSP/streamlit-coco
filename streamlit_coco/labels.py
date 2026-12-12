@@ -199,6 +199,15 @@ DEFAULT: dict[str, str] = {
     "window.data.sql": "SQL",
     "window.data.code": "Code",
     "window.data.copy_code": "Copy code",
+    # ---- diagrams (a finished mermaid block in an answer)
+    "window.diagram.label": "Diagram",
+    "window.diagram.switch": "Show as",
+    "window.diagram.view_diagram": "Diagram",
+    "window.diagram.view_code": "Code",
+    "window.diagram.copy": "Copy diagram code",
+    "window.diagram.drawing": "Drawing the diagram...",
+    "window.diagram.failed": "This diagram could not be drawn: {error}",
+    "window.diagram.unavailable": "Diagrams are not available in this window",
     # ---- files
     "window.files.attach": "Attach files",
     "window.files.drop": "Drop the files here to attach them",

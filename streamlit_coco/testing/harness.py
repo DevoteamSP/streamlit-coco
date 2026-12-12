@@ -9,7 +9,7 @@ streamlit_coco.testing.fixtures, side by side, each in its own frame, the window
 --rem pixels to the rem (14.4 is a 1440 px screen). Nothing of a host is around it: no tokens, no font file, the window's own
 defaults (CSS variables of coco.css, Montserrat from the package). A name may be a frame number: f38 or 38. After the window is
 mounted the fixture's TYPING and UI, then its GESTURES, are played on it as a user would (clicks, typing, attaching), so the
-page shows the state the sheet's frame shows. `labels_` and `theme` of page() play what a host passes to ask_coco.
+page shows the state the sheet's frame shows. `labels_`, `theme` and `features` of page() play what a host passes to ask_coco (features: the dict the window receives, e.g. {"diagrams": False}).
 
 It needs no Streamlit and no server. The window talks to nobody: an action it sends is recorded in the frame's
 `window.__actions` and acknowledged. Open the file with Playwright (installed Edge channel), wait for `window.__cocoReady`,
@@ -63,9 +63,11 @@ def gestures(name: str) -> list[list]:
     return steps + [list(step) for step in fx.GESTURES.get(name, [])]
 
 
-def bundle() -> str:
-    """The window as a classic script: the module's two exports become globals, nothing else changes."""
-    code = assets.js()
+def bundle(diagrams: bool = False) -> str:
+    """The window as a classic script: the module's two exports become globals, nothing else changes.
+
+    Mermaid (3.5 MB) is in it only for a page that shows a diagram."""
+    code = assets.js(with_diagrams=diagrams)
     for old, new in (
         ("export function renderMarkdown", "function renderMarkdown"),
         ("export default function", "window.__cocoMount = function"),
@@ -82,7 +84,7 @@ window.__actions = []; window.__log = [];
 (async () => {
   const host = document.getElementById('host'), shadow = host.attachShadow({ mode: 'open' });
   shadow.innerHTML = '<style>' + SHEET + '</style><div class="coco-root"></div>';
-  const data = { view: VIEW, ack: 0, open_token: CLOSED ? 0 : 1, sess: 'harness', spark: SPARK, labels: HOST_LABELS, theme: HOST_THEME, features: {}, exclude: [] };
+  const data = { view: VIEW, ack: 0, open_token: CLOSED ? 0 : 1, sess: 'harness', spark: SPARK, labels: HOST_LABELS, theme: HOST_THEME, features: HOST_FEATURES, exclude: [] };
   const trigger = (key, action) => {   // the Cockpit's answer: the action is recorded and acknowledged, the view stays the fixture
     if (action && action.a !== 'poll') window.__actions.push(action);
     setTimeout(() => window.__cocoMount({ data: { ...data, ack: action ? action.seq : 0 }, parentElement: shadow, setTriggerValue: trigger }), 0);
@@ -142,13 +144,14 @@ def page(
     rem: float,
     labels_: dict | None = None,
     theme: dict | None = None,
+    features: dict | None = None,
 ) -> str:
     frames = [frame_info(name) for name in names]
     payload = json.dumps(
         {
             "frames": frames,
             "css": assets.css(),
-            "code": bundle(),
+            "code": bundle(any("```mermaid" in json.dumps(frame["view"]) for frame in frames)),
             "spark": assets.spark(),
             "rem": rem,
             "width": width,
@@ -156,6 +159,7 @@ def page(
             "wide": WIDE,
             "labels": labels.table(labels_),
             "theme": theme or {},
+            "features": features or {},
         },
         ensure_ascii=True,
     ).replace("</", "<\\/")
@@ -174,7 +178,7 @@ P.frames.forEach((f, i) => {{
   cap.textContent = f.name; fr.width = f.wide ? P.wide : P.width; fr.height = P.height; fr.title = f.name;
   const script = 'const VIEW = ' + JSON.stringify(f.view).replace(/<\\/script/gi, '<\\\\/script') + ', CLOSED = ' + JSON.stringify(f.closed) + ', TYPING = ' + JSON.stringify(f.typing)
     + ', GESTURES = ' + JSON.stringify(f.gestures) + ', SPARK = ' + JSON.stringify(P.spark) + ', SHEET = ' + JSON.stringify(P.css)
-    + ', HOST_LABELS = ' + JSON.stringify(P.labels) + ', HOST_THEME = ' + JSON.stringify(P.theme) + ';\\n';
+    + ', HOST_LABELS = ' + JSON.stringify(P.labels) + ', HOST_THEME = ' + JSON.stringify(P.theme) + ', HOST_FEATURES = ' + JSON.stringify(P.features) + ';\\n';
   fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>' + 'html{{font-size:' + P.rem + 'px !important}}'
     + 'body{{margin:0;height:100vh;background:#F6F5F2}}</style></head><body><div id="host"></div>'
     + '<script>' + P.code.replace(/<\\/script/gi, '<\\\\/script') + '<\\/script><script>' + script.replace(/<\\/script/gi, '<\\\\/script') +{json.dumps(FRAME_JS)} + '<\\/script></body></html>';
@@ -210,7 +214,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     names = [resolve(name) for name in args.names]
     out = (
-        Path(args.out)
+        Path(args.out).resolve()
         if args.out
         else Path(tempfile.mkdtemp(prefix="coco-harness-")) / "harness.html"
     )
@@ -220,7 +224,10 @@ def main(argv: list[str] | None = None) -> int:
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(channel="msedge")
+            if Path(pw.chromium.executable_path).exists():
+                browser = pw.chromium.launch()
+            else:
+                browser = pw.chromium.launch(channel="msedge")
             tab = browser.new_page(
                 viewport={
                     "width": max(args.width * len(names) + 80, 900),

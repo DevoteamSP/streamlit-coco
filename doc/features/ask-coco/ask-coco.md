@@ -160,6 +160,7 @@ st_coco.Features(
     download_csv=False,     # Download CSV in the wider table view
     dock=True,              # header icons: attach the window to the left or the right edge
     full_page=True,         # header icon: the window fills the page
+    diagrams=True,          # a finished mermaid block in an answer is drawn as a diagram
 )
 st_coco.Features.all()      # everything on: the playground
 ```
@@ -402,6 +403,14 @@ cannot write (the window says why; the exact text of the account's error is not 
 - **Headless too:** `to_sdk_options()` passes it as `extra_args["config"]`, merged with the caller's own `extra_args` (the settings file wins for `config`).
 - **Not used by the managed agent** (no `cortex` program). A Cortex Code without `--config` refuses the flag at start; the start error then shows.
 - Not offered: a pass-through of any command-line flag (it could switch off the window's own protections), and `--setting-sources` (measured: it does not change what Cortex Code loads).
+
+## 10. Diagrams (a ```mermaid block, `Features(diagrams=True)`)
+
+- **Renderer (client).** A *finished* ` ```mermaid ` fence becomes a placeholder that keeps its source (`.ag-dg`, its code inside, escaped). While CoCo is still writing the answer (`live`), or when the fence is not closed yet, the block stays code: a half-written diagram is never drawn. The `data` part leaves a finished mermaid block to the renderer instead of giving it its own code frame.
+- **Part `diagrams` (client).** `static/coco/parts/diagrams.js` fills each placeholder after every paint: Mermaid with `securityLevel: 'strict'` (no script and no HTML from the text runs), its colours taken from the window's own (surface, text, border: it is dark when the surface is), one drawing at a time. A drawn diagram is kept by its source and its look, so a repaint inserts it again, it is not drawn again. A diagram that fails shows its code and the error. A Diagram / Code switch; Copy copies the source.
+- **Mermaid ships in the package** (`static/coco/vendor/mermaid.min.js`, MIT, licence beside it, about 3.5 MB), appended to the script as one string (`assets.mermaid_js()`, like the fonts) and run in the page only when the first diagram appears. No request leaves the browser, so it works offline and in Streamlit in Snowflake, where outside websites are blocked. Updating it: take `dist/mermaid.min.js` and `LICENSE` of the `mermaid` package from npm, then run the diagram tests.
+- **Left out:** loading Mermaid from a website (breaks in Snowflake and offline); drawing on the server (needs Node or an outside service); drawing in the Studio next to the window (it is not the conversation).
+- **Tests:** `tests/test_diagrams.py` (the renderer under node, the package), `tests/e2e/test_window_diagrams.py` (the real script on the harness: drawn, no request, switch, Copy, error, off, light and dark).
 
 ## Limitations
 

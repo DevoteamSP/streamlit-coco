@@ -2,10 +2,10 @@
 
 Living plan. Product detail: [doc/prd.md](prd.md). Shipped history: [CHANGELOG.md](../CHANGELOG.md).
 
-**Status:** `0.3.1` is cut on 2026-11-20 (a settings file of its own for the window's Cortex Code, the full-page conversation on the whole width, fixes to what the window shows and what the policy asks; tag `v0.3.1` on lletourmy/streamlit-coco once the checklist is done). `0.3.0` was published on 2026-10-26 (the managed agent, an audit log with redaction and outcomes, managed file upload; experimental). `0.2.2` was published on 2026-10-25. The 0.1.9 chat family stays the default; Ask CoCo is opt-in ([feature file](features/ask-coco/ask-coco.md)). The last public release is `0.3.0` until `0.3.1` is tagged ([pypi.org/project/streamlit-coco](https://pypi.org/project/streamlit-coco/)). Next: Streamlit in Snowflake as `0.3.5`.
+**Status:** `0.3.2` was published on 2026-12-12 (diagrams in the window: a finished `mermaid` block is drawn, Mermaid shipped inside the package). `0.3.1` was published on 2026-11-20 (tag `v0.3.1` on lletourmy/streamlit-coco; a settings file of its own for the window's Cortex Code, the full-page conversation on the whole width, fixes to what the window shows and what the policy asks). `0.3.0` was published on 2026-10-26 (the managed agent, an audit log with redaction and outcomes, managed file upload; experimental). `0.2.2` was published on 2026-10-25. The 0.1.9 chat family stays the default; Ask CoCo is opt-in ([feature file](features/ask-coco/ask-coco.md)). The last public release is `0.3.2` ([pypi.org/project/streamlit-coco](https://pypi.org/project/streamlit-coco/)). Next: Streamlit in Snowflake as `0.3.5`.
 **Publisher:** temporary Trusted Publisher on [lletourmy/streamlit-coco](https://github.com/lletourmy/streamlit-coco); public tree also synced to [DevoteamSP/streamlit-coco](https://github.com/DevoteamSP/streamlit-coco). Used for the last cut (`0.3.0`).
 **Last updated:** 2026-11-20
-**Last cut:** [releases/0.3.1/](releases/0.3.1/) (previous: [releases/0.3.0/](releases/0.3.0/))
+**Last cut:** [releases/0.3.2/](releases/0.3.2/) (previous: [releases/0.3.1/](releases/0.3.1/))
 **Next cuts:** `0.3.5` Streamlit in Snowflake → `0.4.0` Native App
 
 > **Before every release:** complete [releases/X.Y.Z/CHECKLIST.md](releases/README.md) (CHANGELOG, this roadmap, PRD, screenshots, [public issues](https://github.com/DevoteamSP/streamlit-coco/issues)) and outreach under `doc-dev/releases/` in the development repository, then [deployment/publish.md](deployment/publish.md).
@@ -16,12 +16,13 @@ Living plan. Product detail: [doc/prd.md](prd.md). Shipped history: [CHANGELOG.m
 
 
 
-## Now — closing `0.3.1` and `0.3.0`
+## Now — closing `0.3.2`, `0.3.1` and `0.3.0`
 
 
 | Priority | Item | Ref |
 | -------- | ---- | --- |
-| P0 | **Close `0.3.1`**: tag `v0.3.1` after the public sync and its green CI, run rows 34–36 of the [live checklist](features/ask-coco/test-checklist.md) (`settings_file`, not run live yet), then post the outreach (drafts in `doc-dev/releases/0.3.1/`) | [releases/0.3.1/CHECKLIST.md](releases/0.3.1/CHECKLIST.md) · [feature](features/settings-file/feature.md) |
+| P0 | **Close `0.3.2`**: run the diagram rows of the [live checklist](features/ask-coco/test-checklist.md) on a real Cortex Code, then post the outreach (drafts in `doc-dev/releases/0.3.2/`) | [releases/0.3.2/CHECKLIST.md](releases/0.3.2/CHECKLIST.md) |
+| P0 | **Close `0.3.1`**: run rows 34–36 of the [live checklist](features/ask-coco/test-checklist.md) (`settings_file`, not run live yet), then post the outreach (drafts in `doc-dev/releases/0.3.1/`) | [releases/0.3.1/CHECKLIST.md](releases/0.3.1/CHECKLIST.md) · [feature](features/settings-file/feature.md) |
 | P0 | **After `0.3.0`**: post the issue comments (drafts in `doc-dev/releases/0.3.0/ISSUES.md`), the LinkedIn visual and posts; then plan `0.3.5` (Streamlit in Snowflake) | [releases/0.3.0/CHECKLIST.md](releases/0.3.0/CHECKLIST.md) · [#4](https://github.com/DevoteamSP/streamlit-coco-dev/issues/4) |
 | P1 | **Skills shop** — what the experimental example left open (two skills in a chat, the Playwright test, the page behind the Native App ingress, caller's rights) | [brief](../doc-dev/briefs/skills-hub-managed.md) · [#12](https://github.com/DevoteamSP/streamlit-coco/issues/12) |
 

@@ -12,6 +12,14 @@ Living plan (what’s next): [`doc/roadmap.md`](doc/roadmap.md).
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-12-12
+
+Diagrams in the window. Upgrading from 0.3.1: nothing to change; `Features(diagrams=True)` is the default, so a finished `mermaid` block is drawn; set it to `False` to keep it a code block. The package grows by about 3.5 MB.
+
+### Added
+
+- **Diagrams in the window.** A finished ` ```mermaid ` block in an answer is drawn as a diagram, with a Diagram / Code switch and a Copy that copies the source; it follows the window's light or dark look. A block CoCo is still writing stays code, so a half-written diagram is never drawn; a diagram Mermaid cannot read shows its code and the error. Mermaid (MIT) ships inside the package, uses its strict security level and runs in the browser only when the first diagram appears: no request leaves it, so it works offline and in Streamlit in Snowflake. `Features(diagrams=True)` (the default) switches it; off, the block is a code block. The package grows by about 3.5 MB.
+
 ## [0.3.1] — 2026-11-20
 
 A settings file of its own for the window's Cortex Code, and fixes to what the window shows and what the policy asks. Upgrading from 0.3.0: nothing to change; the new option is opt-in and an application that does not set it behaves as before.
