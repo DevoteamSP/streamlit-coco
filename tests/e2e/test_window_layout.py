@@ -139,3 +139,17 @@ def test_the_title_bar_is_never_under_the_page_header(window, ask) -> None:
         page.get_by_role("button", name=name).click(timeout=WAIT)
         assert page.evaluate(on_top), name
         page.get_by_role("button", name="Floating window").click(timeout=WAIT)
+
+
+@pytest.mark.parametrize("place", ["left", "right", "full"])
+def test_open_at_opens_the_window_in_that_place(page, base_url: str, place: str) -> None:
+    page.goto(f"{base_url}/?mode=open_{place}", wait_until="domcontentloaded")
+    page.locator("section.cc").wait_for(state="visible", timeout=30_000)
+    box = _box(page)
+    assert box["h"] > box["vh"] * 0.9  # no click: the window is already attached
+    if place == "left":
+        assert box["x"] == 0 and box["w"] < box["vw"] * 0.9
+    elif place == "right":
+        assert box["x"] + box["w"] == box["vw"] and box["w"] < box["vw"] * 0.9
+    else:
+        assert box["w"] > box["vw"] * 0.9

@@ -12,6 +12,18 @@ Living plan (what’s next): [`doc/roadmap.md`](doc/roadmap.md).
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-12-21
+
+The window can open docked. Upgrading from 0.3.2: nothing to change; `open_at` is opt-in.
+
+### Added
+
+- **`ask_coco(open_at=)`.** `"left"`, `"right"`, `"full"` or `"float"` opens the window at once, in that place, when the browser session starts; the user can still move or minimise it. A place switched off by `Features(dock=False)` or `Features(full_page=False)` opens floating. Default `None`: the launcher, as before.
+
+### Security
+
+- Development lock: `snowflake-connector-python` 4.8.1 (GHSA-wfjf-896m-7r59, `write_pandas` SQL injection with identifier quoting off).
+
 ## [0.3.2] — 2026-12-12
 
 Diagrams in the window. Upgrading from 0.3.1: nothing to change; `Features(diagrams=True)` is the default, so a finished `mermaid` block is drawn; set it to `False` to keep it a code block. The package grows by about 3.5 MB.

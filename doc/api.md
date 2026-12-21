@@ -90,6 +90,7 @@ def ask_coco(
     on_layout: Callable[[str], Any] | None = None,
     split: bool = False,
     audit: Callable[[dict], Any] | None = None,
+    open_at: str | None = None,
 ) -> Window: ...
 ```
 
@@ -110,6 +111,7 @@ Mounts the launcher (bottom right) and the window, and returns the handle. Call 
 | `agent` | A function `(emit) -> agent`, for tests and for another adapter. `None` gives the Cortex adapter, or the scripted agent when `STREAMLIT_COCO_AGENT=mock`. |
 | `connection` | Snowflake profile name. When the window is not connected yet, it connects with this profile. The Copilot rail passes the profile it is already using, so Minimize does not ask you to connect again. |
 | `on_rail` | A function `() -> None`. When set, the window header shows **Restore**. Using it calls the function, then reruns the page. `copilot_rail` uses it to bring its column back after Minimize. |
+| `open_at` | `"left"`, `"right"`, `"full"` or `"float"`: the window opens at once, in that place, when the browser session starts (the user can move or minimise it). A place switched off by `Features(dock=False)` / `Features(full_page=False)` opens floating. Keyword-only, last; default `None` (the launcher). |
 | `on_layout` | A function `(place: str) -> None`, called when the window changes place: `"closed"` (minimised), `"float"`, `"left"`, `"right"` (attached to that edge, the whole height of the page, `min(30rem, 100vw)` wide) or `"full"`. The page then reruns once, so it can lay itself out (a column, a narrower grid). Read the same value on any run with `get_window(key).place`. The browser also writes it on the page: `data-coco-place` on `<html>` and the width in `--coco-dock-w`, for the page's own CSS. |
 | `split` | `True`: while the window is attached to the left or the right edge, the page takes the rest of the screen instead of being covered (Streamlit's app container moves over by the dock's width). Off by default. Full page does not split: there is nothing to share. |
 | `audit` | An [`AuditLog`](#auditlog) (or a function of one record): every call that asked the user, was covered by a standing permission or was refused is written there. Off by default. |

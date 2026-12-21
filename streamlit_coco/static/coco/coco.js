@@ -637,6 +637,7 @@ function build(root, shadow, spark) {
       if (S.sess && lost.length) { S.draft = [...lost, S.draft].filter(Boolean).join('\n'); el.ta.value = S.draft; }
       if (S.sess) { S.out = []; S.inflight = null; }
       S.sess = data.sess; S.reported = 'closed';   // the application's window starts closed, floating
+      if (data.open_at) { S.layout = data.open_at === 'float' ? '' : data.open_at; S.open = true; }   // ask_coco(open_at=): opened at that place, once per browser session
     }
     if (S.inflight && Number(data.ack) >= S.inflight.a.seq) { S.out.shift(); S.inflight = null; }
     S.ack = Math.max(S.ack, Number(data.ack) || 0);

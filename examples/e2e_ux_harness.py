@@ -28,6 +28,8 @@ with st.sidebar:
 mode = st.query_params.get("mode")
 if mode == "default":
     st_coco.ask_coco(WORKSPACE)
+elif mode and mode.startswith("open_"):  # ask_coco(open_at=): opened at that place at once
+    st_coco.ask_coco(WORKSPACE, open_at=mode[5:])
 elif mode == "fixed":  # the window cannot be moved
     st_coco.ask_coco(WORKSPACE, features=st_coco.Features(dock=False, full_page=False))
 elif mode == "split":  # the page shares the screen with an attached window and is told its place

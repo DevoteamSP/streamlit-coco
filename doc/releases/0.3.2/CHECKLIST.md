@@ -33,7 +33,7 @@ Follow [`doc/deployment/publish.md`](../../deployment/publish.md).
 - [x] Public sync to `lletourmy/streamlit-coco` (`719c528` "Release 0.3.2"); CI and Security green
 - [x] Tag `v0.3.2` (annotated); the Release workflow succeeds
 - [x] GitHub Release has the wheel, the sdist and the SBOM; PyPI lists 0.3.2
-- [ ] Mirrored on `DevoteamSP/streamlit-coco`
+- [x] Mirrored on `DevoteamSP/streamlit-coco` (2026-12-12, `0d9f0bc`, tag `v0.3.2`; CI, Security and Release green; no PyPI upload, still two files)
 
 ## 4. Outreach (optional for a patch)
 
@@ -45,7 +45,7 @@ Follow [`doc/deployment/publish.md`](../../deployment/publish.md).
 | --- | --- | --- |
 | GitHub Release | https://github.com/lletourmy/streamlit-coco/releases/tag/v0.3.2 | 2026-12-12 |
 | PyPI | https://pypi.org/project/streamlit-coco/0.3.2/ | 2026-12-12 |
-| GitHub Release (DevoteamSP mirror) | | |
+| GitHub Release (DevoteamSP mirror) | https://github.com/DevoteamSP/streamlit-coco/releases/tag/v0.3.2 | 2026-12-12 |
 | LinkedIn | | |
 
 ## 5. Sign-off
